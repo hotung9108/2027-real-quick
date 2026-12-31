@@ -55,8 +55,20 @@ export function WelcomeOverlay({
         }
         return;
       }
+
+      // In production, do NOT fall back to default 1402 if API errors
+      if (!import.meta.env.DEV) {
+        setChecking(false);
+        setError(true);
+        return;
+      }
     } catch {
-      // Fallback for plain local `npm run dev` without Vercel API runtime
+      if (!import.meta.env.DEV) {
+        setChecking(false);
+        setError(true);
+        return;
+      }
+      // Fallback only for local `npm run dev` without Vercel API runtime
     }
 
     setChecking(false);
