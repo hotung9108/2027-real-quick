@@ -124,8 +124,6 @@ function SingleLantern({
         <meshStandardMaterial color="#fff7e6" emissive="#ffaa44" emissiveIntensity={3.0} />
       </mesh>
 
-      <pointLight color={wish.accentColor} intensity={hovered ? 2.4 : 1.05} distance={4.8} />
-
       {hovered && !hideLabels && (
         <Html center distanceFactor={12} position={[0, 0.9, 0]} zIndexRange={[5, 0]}>
           <div className="pointer-events-none whitespace-nowrap rounded-full border border-amber-200/40 bg-[#120b24]/90 px-3 py-1 text-xs font-medium text-amber-100 shadow-lg backdrop-blur-md">

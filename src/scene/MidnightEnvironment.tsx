@@ -107,7 +107,7 @@ function PierCatenaryGarlands() {
   );
 }
 
-export function MidnightEnvironment() {
+export function MidnightEnvironment({ isMobile = false }: { isMobile?: boolean }) {
   const auroraRef = useRef<THREE.Mesh>(null);
   const waterNormal = useMemo(() => createWaterNormalTexture(), []);
   const waterNormalScale = useMemo(() => new THREE.Vector2(0.18, 0.18), []);
@@ -186,11 +186,11 @@ export function MidnightEnvironment() {
       </mesh>
 
       {/* Deep Starfield */}
-      <Stars radius={95} depth={50} count={4500} factor={4.1} saturation={0.45} fade speed={0.7} />
+      <Stars radius={95} depth={50} count={isMobile ? 1800 : 4500} factor={4.1} saturation={0.45} fade speed={0.7} />
 
       {/* Warm Romantic Fireflies / Stardust */}
       <Sparkles
-        count={140}
+        count={isMobile ? 60 : 140}
         scale={[26, 8, 22]}
         position={[0, 2.8, -3]}
         size={2.3}
@@ -273,21 +273,21 @@ export function MidnightEnvironment() {
         />
       </mesh>
 
-      {/* Rippled Reflective Midnight Lake */}
+      {/* Rippled Reflective Midnight Lake (blur disabled on mobile for 60fps iPhone performance) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
         <planeGeometry args={[140, 140]} />
         <MeshReflectorMaterial
-          blur={[320, 100]}
-          resolution={512}
-          mixBlur={0.85}
-          mixStrength={36}
-          roughness={0.26}
-          depthScale={1.15}
+          blur={isMobile ? [0, 0] : [300, 90]}
+          resolution={isMobile ? 256 : 512}
+          mixBlur={isMobile ? 0.35 : 0.85}
+          mixStrength={34}
+          roughness={0.28}
+          depthScale={1.1}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.4}
           color="#0a071d"
           metalness={0.82}
-          mirror={0.72}
+          mirror={0.7}
           normalMap={waterNormal}
           normalScale={waterNormalScale}
         />

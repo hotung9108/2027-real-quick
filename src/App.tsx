@@ -42,6 +42,7 @@ export function App() {
   });
   const isGiftUnlocked = isCelebrating || Date.now() >= new Date(config.targetDateIso).getTime();
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('overview');
+  const [zoomRequest, setZoomRequest] = useState<{ dir: 'in' | 'out'; seq: number } | null>(null);
 
   const [selectedWish, setSelectedWish] = useState<LanternWish | null>(null);
   const [giftStep, setGiftStep] = useState<'closed' | 'letter' | 'vouchers'>('closed');
@@ -60,6 +61,16 @@ export function App() {
       return '';
     }
   });
+
+  useEffect(() => {
+    const preventGesture = (e: Event) => e.preventDefault();
+    document.addEventListener('gesturestart', preventGesture, { passive: false });
+    document.addEventListener('gesturechange', preventGesture, { passive: false });
+    return () => {
+      document.removeEventListener('gesturestart', preventGesture);
+      document.removeEventListener('gesturechange', preventGesture);
+    };
+  }, []);
 
   useEffect(() => {
     const targetMs = new Date(config.targetDateIso).getTime();
@@ -133,6 +144,7 @@ export function App() {
         isGiftOpen={isGiftOpen}
         hideLabels={anyModalOpen}
         cameraPreset={cameraPreset}
+        zoomRequest={zoomRequest}
         fireworksRef={fireworksRef}
         onSelectWish={handleSelectWish}
         onOpenGift={handleOpenGift}
@@ -168,6 +180,7 @@ export function App() {
             if (next) fireworksRef.current?.launchHeartSalvo();
           }}
           onChangeCamera={setCameraPreset}
+          onZoom={(dir) => setZoomRequest((prev) => ({ dir, seq: (prev?.seq ?? 0) + 1 }))}
           onLaunchHearts={() => fireworksRef.current?.launchHeartSalvo()}
           onOpenGift={handleOpenGift}
           onOpenSendWish={() => {

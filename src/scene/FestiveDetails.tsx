@@ -92,6 +92,17 @@ function BlossomTree({ position, scale = 1 }: { position: [number, number, numbe
     }));
   }, []);
 
+  useEffect(() => {
+    if (petalsRef.current) {
+      const col = new THREE.Color();
+      blossoms.forEach((b, i) => {
+        col.set(b.color);
+        petalsRef.current!.setColorAt(i, col);
+      });
+      if (petalsRef.current.instanceColor) petalsRef.current.instanceColor.needsUpdate = true;
+    }
+  }, [blossoms]);
+
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     if (petalsRef.current) {
@@ -104,10 +115,8 @@ function BlossomTree({ position, scale = 1 }: { position: [number, number, numbe
         dummy.scale.setScalar(b.size);
         dummy.updateMatrix();
         petalsRef.current!.setMatrixAt(i, dummy.matrix);
-        petalsRef.current!.setColorAt(i, new THREE.Color(b.color));
       });
       petalsRef.current.instanceMatrix.needsUpdate = true;
-      if (petalsRef.current.instanceColor) petalsRef.current.instanceColor.needsUpdate = true;
     }
 
     if (fallingRef.current) {
@@ -187,8 +196,6 @@ function BlossomTree({ position, scale = 1 }: { position: [number, number, numbe
           side={THREE.DoubleSide}
         />
       </instancedMesh>
-
-      <pointLight position={[0, 2.6, 0]} color="#ff9ec4" intensity={1.9} distance={7.5} />
     </group>
   );
 }
@@ -412,7 +419,6 @@ function GlidingLanternBoats() {
               emissiveIntensity={2.6}
             />
           </mesh>
-          <pointLight position={[0, 0.55, 0.8]} color={b.lanternColor} intensity={1.3} distance={4.2} />
         </group>
       ))}
     </group>
@@ -494,7 +500,6 @@ function RiverCruiseBoats() {
               />
             </mesh>
           ))}
-          <pointLight position={[0, 0.9, 0]} color={c.accent} intensity={2.2} distance={7} />
         </group>
       ))}
     </group>
@@ -521,15 +526,26 @@ function GlowingFountains() {
     });
   }, []);
 
+  useEffect(() => {
+    const col = new THREE.Color();
+    [leftRef.current, rightRef.current].forEach((mesh, sideIdx) => {
+      if (!mesh) return;
+      droplets.forEach((_, i) => {
+        col.set(i % 2 === 0 ? '#ffe29e' : sideIdx === 0 ? '#ff9ec7' : '#9ee8ff');
+        mesh.setColorAt(i, col);
+      });
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
+  }, [droplets]);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     const pulse = 0.75 + Math.sin(t * 1.8) * 0.28;
 
-    [leftRef.current, rightRef.current].forEach((mesh, sideIdx) => {
+    [leftRef.current, rightRef.current].forEach((mesh) => {
       if (!mesh) return;
       droplets.forEach((d, i) => {
         const progress = ((t * d.speed + d.phase) % 1.0);
-        // Parabolic fountain arc outward from nozzle ring
         const r = 0.25 + progress * 1.45;
         const y = Math.sin(progress * Math.PI) * (2.35 * pulse);
         dummy.position.set(Math.cos(d.angle) * r, 0.08 + y, Math.sin(d.angle) * r);
@@ -537,13 +553,8 @@ function GlowingFountains() {
         dummy.scale.setScalar(s);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        mesh.setColorAt(
-          i,
-          new THREE.Color(i % 2 === 0 ? '#ffe29e' : sideIdx === 0 ? '#ff9ec7' : '#9ee8ff')
-        );
       });
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });
   });
 

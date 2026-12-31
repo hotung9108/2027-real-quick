@@ -7,6 +7,8 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { CameraPreset } from '../scene/ExperienceScene';
 
@@ -24,6 +26,7 @@ interface HudOverlayProps {
   onToggleMute: () => void;
   onToggleCelebrate: () => void;
   onChangeCamera: (preset: CameraPreset) => void;
+  onZoom: (dir: 'in' | 'out') => void;
   onLaunchHearts: () => void;
   onOpenGift: () => void;
   onOpenSendWish: () => void;
@@ -69,6 +72,7 @@ export function HudOverlay({
   onToggleMute,
   onToggleCelebrate,
   onChangeCamera,
+  onZoom,
   onLaunchHearts,
   onOpenGift,
   onOpenSendWish,
@@ -136,6 +140,28 @@ export function HudOverlay({
               {isCelebrating ? '🎆 Mock 00:00' : '🧪 Dev: Test 00:00'}
             </button>
           )}
+
+          {/* Quick Zoom Controls for Mobile */}
+          <div className="glass-pill flex items-center rounded-full p-0.5">
+            <button
+              type="button"
+              onClick={() => onZoom('out')}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-amber-100/85 transition hover:bg-white/10"
+              aria-label="Thu nhỏ toàn cảnh"
+              title="Thu nhỏ toàn cảnh"
+            >
+              <ZoomOut className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onZoom('in')}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-amber-100/85 transition hover:bg-white/10"
+              aria-label="Phóng to"
+              title="Phóng to"
+            >
+              <ZoomIn className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
           {/* Audio Visualizer + Mute Button */}
           <button
