@@ -20,15 +20,47 @@ export function WelcomeOverlay({
 }: WelcomeOverlayProps) {
   const requiresPasscode = passcode.trim().length > 0;
   const [inputCode, setInputCode] = useState('');
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!requiresPasscode) {
       onEnter();
       return;
     }
-    if (inputCode.trim().toLowerCase() === passcode.trim().toLowerCase()) {
+
+    const trimmed = inputCode.trim();
+    if (!trimmed || checking) {
+      setError(true);
+      return;
+    }
+
+    setChecking(true);
+    try {
+      const res = await fetch('/api/verify-passcode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: trimmed }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { ok?: boolean };
+        setChecking(false);
+        if (data.ok) {
+          setError(false);
+          onEnter();
+        } else {
+          setError(true);
+        }
+        return;
+      }
+    } catch {
+      // Fallback for plain local `npm run dev` without Vercel API runtime
+    }
+
+    setChecking(false);
+    if (trimmed.toLowerCase() === passcode.trim().toLowerCase()) {
       setError(false);
       onEnter();
     } else {
@@ -92,10 +124,17 @@ export function WelcomeOverlay({
 
         <button
           type="submit"
-          className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full border border-amber-200/50 bg-gradient-to-r from-rose-500/80 via-amber-500/70 to-rose-500/80 px-8 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_32px_rgba(244,114,182,0.38)] transition duration-300 hover:scale-[1.03] hover:shadow-[0_0_45px_rgba(251,191,36,0.5)] active:scale-95"
+          disabled={checking}
+          className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full border border-amber-200/50 bg-gradient-to-r from-rose-500/80 via-amber-500/70 to-rose-500/80 px-8 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_32px_rgba(244,114,182,0.38)] transition duration-300 hover:scale-[1.03] hover:shadow-[0_0_45px_rgba(251,191,36,0.5)] active:scale-95 disabled:opacity-60"
         >
           <Sparkles className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12" />
-          <span>{requiresPasscode ? 'Mở khóa & Bước vào' : 'Bước vào đêm giao thừa'}</span>
+          <span>
+            {checking
+              ? 'Đang kiểm tra...'
+              : requiresPasscode
+                ? 'Mở khóa & Bước vào'
+                : 'Bước vào đêm giao thừa'}
+          </span>
         </button>
 
         <p className="mt-6 text-xs text-amber-100/50">
