@@ -31,7 +31,12 @@ export default function handler(req: VercelReq, res: VercelRes) {
     submittedCode = req.body.code?.trim() ?? '';
   }
 
-  const serverPasscode = (process.env.PASSCODE ?? process.env.VITE_PASSCODE ?? '1402').trim();
+  const serverPasscode = (
+    process.env.PASSCODE ||
+    process.env.PASSCODE_SECRET ||
+    process.env.VITE_PASSCODE ||
+    '1402'
+  ).trim();
 
   if (serverPasscode.toLowerCase() === 'off' || serverPasscode.toLowerCase() === 'none') {
     res.status(200).json({ ok: true });
